@@ -1,0 +1,3 @@
+CREATE TABLE clientes (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(60) NOT NULL);
+CREATE TABLE pedidos (id INT AUTO_INCREMENT PRIMARY KEY, cliente_id INT NOT NULL, FOREIGN KEY (cliente_id) REFERENCES clientes(id));
+CREATE TABLE detalles (id INT AUTO_INCREMENT PRIMARY KEY, pedido_id INT NOT NULL, cantidad INT CHECK (cantidad > 0), FOREIGN KEY (pedido_id) REFERENCES pedidos(id));

@@ -1,0 +1,8 @@
+sqlglot==30.33.0
+SQLAlchemy>=2.0.36,<2.1
+pg8000>=1.31.2,<2
+PyMySQL[rsa]>=1.1,<2
+pymongo>=4.10,<5
+neo4j>=5.26,<7
+requests>=2.32,<3
+python-dotenv>=1.0,<2

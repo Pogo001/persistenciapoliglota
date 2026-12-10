@@ -1,0 +1,77 @@
+name: bdii-agentes
+x-check: &check
+  interval: 15s
+  timeout: 12s
+  retries: 20
+  start_period: 40s
+services:
+  postgres:
+    image: postgres:16
+    mem_limit: 768m
+    ports: ["127.0.0.1:15432:5432"]
+    environment:
+      POSTGRES_USER: bdii
+      POSTGRES_DB: taller
+      POSTGRES_PASSWORD: ${PG_PASS:?Abre Inicio.pyw}
+    volumes: ["pg:/var/lib/postgresql/data"]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "pg_isready", "-U", "bdii", "-d", "taller", "-h", "127.0.0.1"]
+  mysql:
+    image: mysql:8.4
+    mem_limit: 1152m
+    ports: ["127.0.0.1:13306:3306"]
+    environment:
+      MYSQL_DATABASE: taller
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_USER: bdii
+      MYSQL_PASSWORD: ${MY_PASS:?Abre Inicio.pyw}
+      MYSQL_ROOT_PASSWORD: ${ROOT_PASS:?Abre Inicio.pyw}
+    volumes: ["my:/var/lib/mysql"]
+    healthcheck:
+      <<: *check
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u bdii taller -e "SELECT 1"']
+  mongo:
+    image: mongo:7
+    mem_limit: 896m
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25", "--bind_ip_all"]
+    ports: ["127.0.0.1:27018:27017"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: bdii
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASS:?Abre Inicio.pyw}
+    volumes: ["mg:/data/db"]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping:1})"]
+  cassandra:
+    image: cassandra:4.1
+    mem_limit: 2304m
+    ports: ["127.0.0.1:19042:9042"]
+    environment:
+      MAX_HEAP_SIZE: 768M
+      HEAP_NEWSIZE: 160M
+      CASSANDRA_CLUSTER_NAME: BDII
+    volumes: ["ca:/var/lib/cassandra"]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "cqlsh", "-e", "SELECT release_version FROM system.local"]
+  neo4j:
+    image: neo4j:5.26-community
+    mem_limit: 1536m
+    ports: ["127.0.0.1:17474:7474", "127.0.0.1:17687:7687"]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO_PASS:?Abre Inicio.pyw}
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+      NEO4J_server_bolt_advertised__address: localhost:17687
+    volumes: ["neo:/data"]
+    healthcheck:
+      <<: *check
+      test: ["CMD-SHELL", 'cypher-shell -u neo4j -p "$${NEO4J_AUTH#*/}" "RETURN 1;"']
+volumes:
+  pg: {}
+  my: {}
+  mg: {}
+  ca: {}
+  neo: {}
