@@ -1,0 +1,12 @@
+.venv/
+venv/
+.env
+__pycache__/
+*.pyc
+*_corregido.sql
+revisado.sql
+
+*.tmp
+*.log
+.pytest_cache/
+Evidencia_BDII*.md
